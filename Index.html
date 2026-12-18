@@ -1,0 +1,65 @@
+    <button class="add" onclick="add(${p.id})">+ أضف للسلة</button>
+   </div>
+  </div>
+ </article>`).join('');
+}
+​
+function filter(cat,btn){
+ document.querySelectorAll('.cat').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+ render(cat==='all'?foods:foods.filter(p=>p.cat===cat));
+}
+​
+function add(id){
+ const p=foods.find(x=>x.id===id);
+ const old=cart.find(x=>x.id===id);
+ if(old)old.qty++;
+ else cart.push({...p,qty:1});
+ update();
+}
+​
+function change(id,amount){
+ const p=cart.find(x=>x.id===id);
+ if(!p)return;
+ p.qty+=amount;
+ if(p.qty<=0)cart=cart.filter(x=>x.id!==id);
+ update();
+}
+​
+function update(){
+ document.getElementById('count').textContent=cart.reduce((s,p)=>s+p.qty,0);
+ document.getElementById('cartItems').innerHTML=cart.length?cart.map(p=>`
+ <div class="cart-row">
+  <div>
+   <strong>${p.name}</strong>
+   <div style="color:#d9ad68">${p.price*p.qty} ريال</div>
+   <div class="qty">
+    <button onclick="change(${p.id},-1)">−</button>
+    ${p.qty}
+    <button onclick="change(${p.id},1)">+</button>
+   </div>
+  </div>
+  <button class="close" onclick="change(${p.id},-${p.qty})">×</button>
+ </div>`).join(''):'<div class="empty">سلتك فارغة 🍔</div>';
+ document.getElementById('total').textContent=cart.reduce((s,p)=>s+p.price*p.qty,0)+' ريال';
+}
+​
+function openCart(){document.getElementById('panel').classList.add('open')}
+function closeCart(){document.getElementById('panel').classList.remove('open')}
+function outside(e){if(e.target.id==='panel')closeCart()}
+​
+function checkout(){
+ if(!cart.length){alert('أضيفي منتجًا للسلة أولاً');return}
+ const phone='966500000000'; // استبدلي الرقم برقم المطعم
+ const lines=cart.map(p=>`${p.name} × ${p.qty} = ${p.price*p.qty} ريال`);
+ const total=cart.reduce((s,p)=>s+p.price*p.qty,0);
+ const msg='مرحباً، أرغب بطلب:%0A'+encodeURIComponent(lines.join('\n'))+'%0Aالإجمالي: '+total+' ريال';
+ window.open('https://wa.me/'+phone+'?text='+msg,'_blank');
+}
+​
+render();
+update();
+</script>
+</body>
+</html>
+​
